@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — Pageleaf Bookstore</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Pageleaf <span>Bookstore</span></a>
+    <nav class="nav-right">
+      <a href="index.html" class="btn btn-outline">Home</a>
+      <a href="signup.html" class="btn btn-primary">Sign Up</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-box">
+      <h2>Welcome Back</h2>
+      <p class="muted">Log in to access all 150 books and buy items.</p>
+
+      <form id="login-form" class="form">
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password" />
+
+        <p id="auth-error" class="form-error" hidden></p>
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-full">Log In</button>
+      </form>
+
+      <p class="auth-link">
+        Don't have an account? <a href="signup.html">Sign up here</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Pageleaf Bookstore · Secure Login with Hashing &amp; Salting</p>
+  </footer>
+
+  <script>
+    const API_BASE = window.location.port === "5000" ? "" : `http://${window.location.hostname}:5000`;
+
+    document.getElementById("login-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errorBox = document.getElementById("auth-error");
+      const btn = document.getElementById("submit-btn");
+      errorBox.hidden = true;
+      btn.disabled = true;
+      btn.textContent = "Logging in...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorBox.textContent = data.error || "Login failed.";
+          errorBox.hidden = false;
+          btn.disabled = false;
+          btn.textContent = "Log In";
+          return;
+        }
+
+        window.location.href = "index.html";
+      } catch (err) {
+        errorBox.textContent = "Cannot connect to server. Please make sure python app.py is running.";
+        errorBox.hidden = false;
+        btn.disabled = false;
+        btn.textContent = "Log In";
+      }
+    });
+  </script>
+</body>
+</html>

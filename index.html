@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pageleaf Bookstore</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Pageleaf <span>Bookstore</span></a>
+
+    <nav class="nav-right">
+      <span id="user-greeting" class="user-greeting" hidden></span>
+      <button type="button" id="cart-btn" class="btn btn-outline">
+        Cart (<span id="cart-count">0</span>)
+      </button>
+      <a href="login.html" id="login-link" class="btn btn-outline">Log In</a>
+      <a href="signup.html" id="signup-link" class="btn btn-primary">Sign Up</a>
+      <a href="logout.html" id="logout-link" class="btn btn-outline" hidden>Log Out</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Discover Your Next Favorite Book</h1>
+    <p>Browse our curated collection of 150 books across fiction, mystery, science, history, design, and more.</p>
+    <a href="#books-section" class="btn btn-primary btn-hero">Browse Books</a>
+  </section>
+
+  <div id="guest-banner" class="banner" hidden>
+    <span>
+      <strong>Guest Mode:</strong> Free preview shows the first 12 books
+      (<span id="preview-used">0</span>/3 book details viewed). Log in to unlock all 150 books and shop.
+    </span>
+    <a href="login.html" class="banner-link">Log In</a>
+  </div>
+
+  <div id="error-banner" class="banner banner-error" hidden></div>
+
+  <main id="books-section" class="container">
+    <div class="toolbar">
+      <div>
+        <h2>Our Books</h2>
+        <p id="book-count-text" class="muted">Loading books...</p>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="search-input" placeholder="Search title or author..." aria-label="Search books" />
+        <select id="genre-select" aria-label="Filter by genre">
+          <option value="All">All Genres</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="book-grid" class="book-grid"></div>
+
+    <div id="guest-lock-box" class="lock-box" hidden>
+      <h3 id="lock-box-title">Want to see all 150 books?</h3>
+      <p>Create a free account or log in to unlock the full bookstore, view unlimited details, and buy books.</p>
+      <div class="btn-row">
+        <a href="signup.html" class="btn btn-primary">Sign Up Free</a>
+        <a href="login.html" class="btn btn-outline">Log In</a>
+      </div>
+    </div>
+
+    <div class="center">
+      <button type="button" id="load-more-btn" class="btn btn-outline" hidden>Load More Books</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Pageleaf Bookstore · Demo Project · HTML, CSS, JavaScript, Python Flask &amp; Supabase PostgreSQL</p>
+  </footer>
+
+  <div id="login-popup" class="modal" hidden>
+    <div class="modal-box center">
+      <button type="button" class="close-btn" data-close="login-popup" aria-label="Close">&times;</button>
+      <h3>Free Preview Limit Reached</h3>
+      <p id="login-popup-text" class="modal-desc">Please log in or create a free account to continue browsing and purchasing books.</p>
+      <div class="btn-stack">
+        <a href="signup.html" class="btn btn-primary">Create Account</a>
+        <a href="login.html" class="btn btn-outline">Log In</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="detail-popup" class="modal" hidden>
+    <div class="modal-box">
+      <button type="button" class="close-btn" data-close="detail-popup" aria-label="Close">&times;</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <div id="cart-popup" class="modal" hidden>
+    <div class="modal-box">
+      <button type="button" class="close-btn" data-close="cart-popup" aria-label="Close">&times;</button>
+      <h3>Your Shopping Cart</h3>
+      <div id="cart-items" class="cart-list"></div>
+      <div class="cart-total-row">
+        <span>Total:</span>
+        <strong id="cart-total">₹0</strong>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="checkout-btn" class="btn btn-primary">Checkout</button>
+        <button type="button" id="clear-cart-btn" class="btn btn-outline">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkout-popup" class="modal" hidden>
+    <div class="modal-box">
+      <button type="button" class="close-btn" data-close="checkout-popup" aria-label="Close">&times;</button>
+      <h3>Checkout (Demo Payment)</h3>
+      <p class="muted small">No real money is charged. Stock updates automatically in Supabase PostgreSQL.</p>
+
+      <form id="checkout-form" class="form">
+        <label for="cust-name">Full Name</label>
+        <input type="text" id="cust-name" required minlength="2" placeholder="Enter your name" />
+
+        <label for="cust-address">Delivery Address</label>
+        <textarea id="cust-address" rows="2" required minlength="5" placeholder="Enter your address"></textarea>
+
+        <label>Select Payment Method</label>
+        <div class="payment-group">
+          <label class="pay-option">
+            <input type="radio" name="payment" value="Cash" checked /> Cash
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="payment" value="Card" /> Card
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="payment" value="Online Payment" /> Online Payment
+          </label>
+        </div>
+
+        <div class="cart-total-row">
+          <span>Amount to Pay:</span>
+          <strong id="checkout-total">₹0</strong>
+        </div>
+
+        <p id="checkout-error" class="form-error" hidden></p>
+        <button type="submit" id="confirm-order-btn" class="btn btn-primary btn-full">Confirm Purchase</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="success-popup" class="modal" hidden>
+    <div class="modal-box center">
+      <div class="success-tick">&#10003;</div>
+      <h3>Purchase Successful!</h3>
+      <p id="success-text" class="modal-desc"></p>
+      <button type="button" class="btn btn-primary" data-close="success-popup">Continue Browsing</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

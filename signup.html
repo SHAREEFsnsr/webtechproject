@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Pageleaf Bookstore</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Pageleaf <span>Bookstore</span></a>
+    <nav class="nav-right">
+      <a href="index.html" class="btn btn-outline">Home</a>
+      <a href="login.html" class="btn btn-primary">Log In</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-box">
+      <h2>Create Account</h2>
+      <p class="muted">Sign up to unlock all 150 books. Passwords are saved securely using hashing and salting.</p>
+
+      <form id="signup-form" class="form">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" required minlength="2" placeholder="Your full name" autocomplete="name" />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
+
+        <label for="password">Password (at least 6 characters)</label>
+        <input type="password" id="password" required minlength="6" placeholder="Create a password" autocomplete="new-password" />
+
+        <label for="confirm">Confirm Password</label>
+        <input type="password" id="confirm" required minlength="6" placeholder="Re-enter password" autocomplete="new-password" />
+
+        <p id="auth-error" class="form-error" hidden></p>
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <p class="auth-link">
+        Already have an account? <a href="login.html">Log in here</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Pageleaf Bookstore · Secure Signup with Hashing &amp; Salting</p>
+  </footer>
+
+  <script>
+    const API_BASE = window.location.port === "5000" ? "" : `http://${window.location.hostname}:5000`;
+
+    document.getElementById("signup-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errorBox = document.getElementById("auth-error");
+      const btn = document.getElementById("submit-btn");
+      errorBox.hidden = true;
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+
+      if (password !== confirm) {
+        errorBox.textContent = "Passwords do not match.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/signup`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorBox.textContent = data.error || "Sign up failed.";
+          errorBox.hidden = false;
+          btn.disabled = false;
+          btn.textContent = "Create Account";
+          return;
+        }
+
+        window.location.href = "index.html";
+      } catch (err) {
+        errorBox.textContent = "Cannot connect to server. Please make sure python app.py is running.";
+        errorBox.hidden = false;
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>

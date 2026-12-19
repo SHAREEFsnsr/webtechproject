@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logged Out — Pageleaf Bookstore</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Pageleaf <span>Bookstore</span></a>
+    <nav class="nav-right">
+      <a href="login.html" class="btn btn-outline">Log In</a>
+      <a href="signup.html" class="btn btn-primary">Sign Up</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-box center">
+      <div class="success-tick">&#10003;</div>
+      <h2>You Are Logged Out</h2>
+      <p id="logout-msg" class="muted">Signing you out safely...</p>
+      <div class="btn-stack">
+        <a href="login.html" class="btn btn-primary">Log In Again</a>
+        <a href="index.html" class="btn btn-outline">Back to Home</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Pageleaf Bookstore</p>
+  </footer>
+
+  <script>
+    const API_BASE = window.location.port === "5000" ? "" : `http://${window.location.hostname}:5000`;
+
+    fetch(`${API_BASE}/api/logout`, { method: "POST", credentials: "include" })
+      .then(() => {
+        document.getElementById("logout-msg").textContent =
+          "Your session has been cleared. You can continue browsing the free preview or log in again.";
+      })
+      .catch(() => {
+        document.getElementById("logout-msg").textContent =
+          "Could not reach the server. Please make sure python app.py is running.";
+      });
+  </script>
+</body>
+</html>
